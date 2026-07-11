@@ -1,0 +1,19 @@
+name: WB Cover Factory v1
+version: 1
+canvas:
+  width: 1024
+  height: 1536
+outputs:
+  baseline: A
+  generated: [B, C, D, E]
+layers:
+  - Background
+  - Product
+  - Headline
+  - Supporting Text
+  - Accent
+strategies:
+  B: lifestyle
+  C: premium-studio
+  D: problem-solution
+  E: seasonal-promo
