@@ -11,13 +11,15 @@ One reference produces baseline A and four creative variants B-E. Every generate
 
 The Product layer must use the extracted source pixels. Generate backgrounds only; never ask the image API to redraw the SKU. Keep typography and accents deterministic so designers can edit them independently.
 
+The production template is Wildberries portrait `3:4` at `1200x1600`. The visible alpha bounds of the complete product must occupy at least `50%` of canvas height. Measure the rendered Product layer; a configured scale value is not proof of compliance. Keep the SKU fully visible and never crop it to pass this check.
+
 ## Agent Rules
 
 1. Treat authenticated `/v1/models` as the model source of truth. Default to `openai/gpt-image-2` only when that exact ID is available.
 2. Never print API keys, `api_keys.yaml`, bearer headers, or secret values. Report only whether configuration exists.
 3. Use `--offline` for CI and structural tests. A paid provider run requires an explicit user request.
 4. Reuse completed B-E variants unless regeneration is explicitly requested.
-5. Validate every `.invk` before presenting it. Expected size is 1024x1536 and expected layer count is five.
+5. Validate every `.invk` before presenting it. Expected size is 1200x1600 (`3:4`), expected layer count is five, and Product height must be at least 50%.
 6. Preserve baseline A unchanged and retain prompt, source hash, preview, and project lineage.
 7. Require designer review before Wildberries publication. Check SKU fidelity, readable claims, forbidden claims, safe areas, and the stated test hypothesis.
 

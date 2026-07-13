@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
 from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageOps
 
+from stb_studio.constants import (
+    WB_CANVAS_SIZE,
+    WB_MAX_PRODUCT_HEIGHT_RATIO,
+    WB_MAX_PRODUCT_WIDTH_RATIO,
+)
 from stb_studio.invk import LayerAsset
 from stb_studio.strategies import CardStrategy
 
@@ -30,6 +36,7 @@ class ComposedVariant:
     strategy: CardStrategy
     layers: tuple[LayerAsset, ...]
     preview: Image.Image
+    product_height_ratio: float
 
 
 def _load_font(size: int, font_path: str | None = None) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -88,9 +95,23 @@ def _render_product(subject: Image.Image, size: tuple[int, int], strategy: CardS
     if bbox is None:
         raise ValueError("Reference cutout has an empty alpha channel")
     source = source.crop(bbox)
-    max_width = int(width * strategy.product_scale)
-    max_height = int(height * 0.68)
-    source.thumbnail((max_width, max_height), Image.Resampling.LANCZOS)
+    requested_width = max(1, int(width * strategy.product_scale))
+    minimum_height = max(1, math.ceil(height * strategy.product_min_height))
+    maximum_width = max(1, int(width * WB_MAX_PRODUCT_WIDTH_RATIO))
+    maximum_height = max(1, int(height * WB_MAX_PRODUCT_HEIGHT_RATIO))
+
+    target_height = max(minimum_height, math.ceil(source.height * requested_width / source.width))
+    target_height = min(target_height, maximum_height)
+    target_width = math.ceil(source.width * target_height / source.height)
+    if target_width > maximum_width:
+        target_width = maximum_width
+        target_height = math.floor(source.height * target_width / source.width)
+    if target_height < minimum_height:
+        raise ValueError(
+            "Reference cutout is too wide to occupy the required "
+            f"{strategy.product_min_height:.0%} of canvas height without clipping"
+        )
+    source = source.resize((target_width, target_height), Image.Resampling.LANCZOS)
 
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     x = int((width - source.width) / 2 + width * strategy.product_offset_x)
@@ -99,6 +120,13 @@ def _render_product(subject: Image.Image, size: tuple[int, int], strategy: CardS
     y = max(int(height * 0.20), min(height - source.height, y))
     layer.alpha_composite(source, (x, y))
     return layer
+
+
+def alpha_height_ratio(image: Image.Image) -> float:
+    bbox = image.convert("RGBA").getchannel("A").getbbox()
+    if bbox is None or image.height < 1:
+        return 0.0
+    return (bbox[3] - bbox[1]) / image.height
 
 
 def _render_text_layer(
@@ -191,11 +219,17 @@ def compose_variant(
     *,
     strategy: CardStrategy,
     brief: CardBrief,
-    canvas_size: tuple[int, int] = (1024, 1536),
+    canvas_size: tuple[int, int] = WB_CANVAS_SIZE,
     font_path: str | None = None,
 ) -> ComposedVariant:
     background_layer = _render_background(background, canvas_size, strategy)
     product_layer = _render_product(subject, canvas_size, strategy)
+    product_height_ratio = alpha_height_ratio(product_layer)
+    if product_height_ratio < strategy.product_min_height:
+        raise ValueError(
+            f"Product occupies {product_height_ratio:.1%} of canvas height; "
+            f"minimum is {strategy.product_min_height:.0%}"
+        )
     headline_layer = _render_text_layer(
         brief.headline,
         size=canvas_size,
@@ -231,4 +265,9 @@ def compose_variant(
     for layer in layers:
         if layer.is_enabled:
             preview = Image.alpha_composite(preview, layer.image)
-    return ComposedVariant(strategy=strategy, layers=layers, preview=preview)
+    return ComposedVariant(
+        strategy=strategy,
+        layers=layers,
+        preview=preview,
+        product_height_ratio=product_height_ratio,
+    )

@@ -10,7 +10,8 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from stb_studio.compose import CardBrief, compose_variant
+from stb_studio.compose import CardBrief, alpha_height_ratio, compose_variant
+from stb_studio.constants import WB_CANVAS_SIZE, WB_MIN_PRODUCT_HEIGHT_RATIO
 from stb_studio.invk import validate_invk_project, write_invk_project
 from stb_studio.provider import BackgroundProvider
 from stb_studio.strategies import STRATEGIES, CardStrategy
@@ -78,7 +79,11 @@ def _project_path(variant_dir: Path, strategy: CardStrategy) -> Path:
     return variant_dir / f"{strategy.code}-{strategy.slug}.invk"
 
 
-def _variant_is_complete(variant_dir: Path, strategy: CardStrategy) -> bool:
+def _variant_is_complete(
+    variant_dir: Path,
+    strategy: CardStrategy,
+    canvas_size: tuple[int, int],
+) -> bool:
     project = _project_path(variant_dir, strategy)
     required = [variant_dir / "preview.png", variant_dir / "prompt.txt", variant_dir / "metadata.json", project]
     if not all(path.exists() for path in required):
@@ -87,7 +92,14 @@ def _variant_is_complete(variant_dir: Path, strategy: CardStrategy) -> bool:
     if len(layer_files) != 5:
         return False
     try:
-        return validate_invk_project(project).layer_count == 5
+        report = validate_invk_project(project)
+        with Image.open(variant_dir / "layers" / _layer_file_name(2, "Product")) as product_layer:
+            product_height_ratio = alpha_height_ratio(product_layer)
+        return (
+            report.layer_count == 5
+            and (report.width, report.height) == canvas_size
+            and product_height_ratio >= WB_MIN_PRODUCT_HEIGHT_RATIO
+        )
     except (OSError, ValueError):
         return False
 
@@ -102,18 +114,25 @@ def _create_variant(
     canvas_size: tuple[int, int],
     background_size: tuple[int, int],
     font_path: str | None,
+    reuse_background: bool,
 ) -> VariantResult:
     variant_dir = output_dir / f"{strategy.code}-{strategy.slug}"
     layers_dir = variant_dir / "layers"
     layers_dir.mkdir(parents=True, exist_ok=True)
 
-    background = provider.generate_background(
-        strategy.background_prompt,
-        background_size[0],
-        background_size[1],
-        strategy=strategy,
-    )
-    background.save(variant_dir / "background-source.png", format="PNG")
+    background_path = variant_dir / "background-source.png"
+    background_reused = reuse_background and background_path.is_file()
+    if background_reused:
+        with Image.open(background_path) as background_file:
+            background = background_file.convert("RGBA")
+    else:
+        background = provider.generate_background(
+            strategy.background_prompt,
+            background_size[0],
+            background_size[1],
+            strategy=strategy,
+        )
+        background.save(background_path, format="PNG")
     composed = compose_variant(
         subject,
         background,
@@ -143,6 +162,9 @@ def _create_variant(
             "strategy": strategy.slug,
             "strategy_name": strategy.name,
             "canvas": {"width": canvas_size[0], "height": canvas_size[1]},
+            "format": "Wildberries 3:4",
+            "product_height_ratio": round(composed.product_height_ratio, 4),
+            "background_reused": background_reused,
             "layers": [layer.name for layer in composed.layers],
             "project": project_path.name,
             "prompt_file": "prompt.txt",
@@ -199,7 +221,7 @@ def build_job(
     output_dir: str | Path,
     brief: CardBrief,
     provider: BackgroundProvider,
-    canvas_size: tuple[int, int] = (1024, 1536),
+    canvas_size: tuple[int, int] = WB_CANVAS_SIZE,
     background_size: tuple[int, int] = (1024, 1024),
     font_path: str | None = None,
     force: bool = False,
@@ -247,7 +269,7 @@ def build_job(
 
     for strategy in STRATEGIES:
         variant_dir = output / f"{strategy.code}-{strategy.slug}"
-        if not force and _variant_is_complete(variant_dir, strategy):
+        if not force and _variant_is_complete(variant_dir, strategy, canvas_size):
             variants.append(_load_reused_variant(output, strategy))
             continue
         variants.append(
@@ -260,6 +282,7 @@ def build_job(
                 canvas_size=canvas_size,
                 background_size=background_size,
                 font_path=font_path,
+                reuse_background=not force,
             )
         )
 

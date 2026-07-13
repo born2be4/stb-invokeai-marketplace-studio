@@ -17,9 +17,9 @@ The first job contains unchanged baseline A plus four strategies:
 - D: problem-solution
 - E: seasonal promo
 
-## Verified Result
+## Wildberries Template
 
-The workflow has been tested against the local Provod API with `openai/gpt-image-2`. Four 1024x1536 projects were generated and one was installed into InvokeAI Canvas, where all five raster layers were independently selectable.
+The default production canvas is `1200x1600` (`3:4`). Every rendered Product layer is measured before export and must occupy at least 50% of the canvas height while remaining fully visible. Each `.invk` keeps all five raster layers independently selectable.
 
 ## Install In WSL
 

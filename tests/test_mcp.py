@@ -59,6 +59,8 @@ class McpTests(unittest.TestCase):
         self.assertIn("description: Use when", content)
         self.assertIn("one reference", content.lower())
         self.assertIn("five layers", content.lower())
+        self.assertIn("50%", content)
+        self.assertIn("3:4", content)
         self.assertIn("never print", content.lower())
         self.assertIn("designer review", content.lower())
 

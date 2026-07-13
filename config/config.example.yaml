@@ -5,6 +5,6 @@ provider:
   timeout_seconds: 300
 
 studio:
-  width: 1024
-  height: 1536
+  width: 1200
+  height: 1600
   font_path: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf

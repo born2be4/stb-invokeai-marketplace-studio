@@ -9,6 +9,7 @@ from typing import Sequence
 from stb_studio.canvas_install import install_invk_to_canvas
 from stb_studio.compose import CardBrief
 from stb_studio.config import load_config, load_invokeai_provider_config
+from stb_studio.constants import WB_CANVAS_SIZE
 from stb_studio.invk import validate_invk_project
 from stb_studio.pipeline import build_job, validate_job_manifest
 from stb_studio.provider import ImageProvider, OfflineBackgroundProvider
@@ -36,8 +37,8 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--config", type=Path, help="STB YAML configuration")
     build.add_argument("--invokeai-root", type=Path, default=DEFAULT_INVOKEAI_ROOT)
     build.add_argument("--model", default="openai/gpt-image-2")
-    build.add_argument("--canvas-width", type=int, default=1024)
-    build.add_argument("--canvas-height", type=int, default=1536)
+    build.add_argument("--canvas-width", type=int, default=WB_CANVAS_SIZE[0])
+    build.add_argument("--canvas-height", type=int, default=WB_CANVAS_SIZE[1])
     build.add_argument("--background-size", type=int, default=1024)
     build.add_argument("--font-path", default=None)
 

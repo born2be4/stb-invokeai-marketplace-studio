@@ -7,6 +7,8 @@ from typing import Any
 
 import yaml
 
+from stb_studio.constants import WB_CANVAS_SIZE
+
 
 def _normalize_base_url(value: str) -> str:
     normalized = value.strip().rstrip("/")
@@ -48,8 +50,8 @@ class ProviderConfig:
 @dataclass(frozen=True)
 class StudioConfig:
     provider: ProviderConfig
-    width: int = 1024
-    height: int = 1536
+    width: int = WB_CANVAS_SIZE[0]
+    height: int = WB_CANVAS_SIZE[1]
     font_path: str = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 
@@ -76,8 +78,8 @@ def load_config(path: str | Path) -> StudioConfig:
             model=model,
             timeout_seconds=timeout,
         ),
-        width=int(studio.get("width", 1024)),
-        height=int(studio.get("height", 1536)),
+        width=int(studio.get("width", WB_CANVAS_SIZE[0])),
+        height=int(studio.get("height", WB_CANVAS_SIZE[1])),
         font_path=str(studio.get("font_path", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")),
     )
 

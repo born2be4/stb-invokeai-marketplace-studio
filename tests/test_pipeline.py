@@ -90,6 +90,43 @@ class PipelineTests(unittest.TestCase):
 
             self.assertEqual(provider.calls, 4)
 
+    def test_small_product_is_recomposed_without_regenerating_background(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            reference = root / "reference.png"
+            output = root / "job"
+            self._write_reference(reference)
+            provider = CountingOfflineProvider()
+
+            build_job(
+                reference,
+                output_dir=output,
+                brief=self.brief,
+                provider=provider,
+                canvas_size=(320, 480),
+                background_size=(128, 128),
+            )
+            product_path = output / "B-lifestyle" / "layers" / "02-product.png"
+            tiny_product = Image.new("RGBA", (320, 480), (0, 0, 0, 0))
+            tiny_product.paste((220, 70, 45, 255), (140, 300, 180, 340))
+            tiny_product.save(product_path)
+
+            build_job(
+                reference,
+                output_dir=output,
+                brief=self.brief,
+                provider=provider,
+                canvas_size=(320, 480),
+                background_size=(128, 128),
+            )
+
+            self.assertEqual(provider.calls, 4)
+            with Image.open(product_path) as repaired_product:
+                bbox = repaired_product.getchannel("A").getbbox()
+            self.assertIsNotNone(bbox)
+            assert bbox is not None
+            self.assertGreaterEqual((bbox[3] - bbox[1]) / 480, 0.50)
+
 
 if __name__ == "__main__":
     unittest.main()

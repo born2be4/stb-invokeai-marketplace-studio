@@ -49,6 +49,22 @@ class ComposeTests(unittest.TestCase):
         for index in (1, 2, 3, 4):
             self.assertIsNotNone(result.layers[index].image.getchannel("A").getbbox())
 
+    def test_product_occupies_at_least_half_of_canvas_height(self) -> None:
+        wide_subject = Image.new("RGBA", (500, 400), (220, 70, 45, 255))
+        result = compose_variant(
+            wide_subject,
+            self.background,
+            strategy=STRATEGIES[0],
+            brief=self.brief,
+            canvas_size=self.canvas_size,
+        )
+
+        product_bbox = result.layers[1].image.getchannel("A").getbbox()
+        self.assertIsNotNone(product_bbox)
+        assert product_bbox is not None
+        product_height_ratio = (product_bbox[3] - product_bbox[1]) / self.canvas_size[1]
+        self.assertGreaterEqual(product_height_ratio, 0.50)
+
     def test_four_distinct_marketplace_strategies_are_defined(self) -> None:
         self.assertEqual([strategy.code for strategy in STRATEGIES], ["B", "C", "D", "E"])
         self.assertEqual(len({strategy.background_prompt for strategy in STRATEGIES}), 4)

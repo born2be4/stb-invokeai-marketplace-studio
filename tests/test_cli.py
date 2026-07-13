@@ -29,6 +29,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(args.command, "build")
         self.assertTrue(args.offline)
         self.assertEqual(args.reference, Path("reference.png"))
+        self.assertEqual((args.canvas_width, args.canvas_height), (1200, 1600))
 
     def test_validate_invk_prints_machine_readable_report(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

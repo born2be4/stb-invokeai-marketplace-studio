@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from stb_studio.constants import WB_MIN_PRODUCT_HEIGHT_RATIO
+
 
 @dataclass(frozen=True)
 class CardStrategy:
@@ -15,6 +17,11 @@ class CardStrategy:
     product_offset_x: float
     product_offset_y: float
     headline_align: str
+    product_min_height: float = WB_MIN_PRODUCT_HEIGHT_RATIO
+
+    def __post_init__(self) -> None:
+        if not 0 < self.product_min_height <= 1:
+            raise ValueError("Product minimum height ratio must be between 0 and 1")
 
 
 STRATEGIES: tuple[CardStrategy, ...] = (
