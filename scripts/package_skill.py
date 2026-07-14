@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -43,15 +44,17 @@ TEXT_SUFFIXES = {
 
 
 def _public_files(root: Path):
-    for path in sorted(root.rglob("*")):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(root)
-        if any(part in IGNORED_PARTS for part in relative.parts):
-            continue
-        if path.suffix.lower() not in TEXT_SUFFIXES and path.stat().st_size > 5 * 1024 * 1024:
-            continue
-        yield path
+    def raise_walk_error(error: OSError) -> None:
+        raise error
+
+    for current, directories, files in os.walk(root, topdown=True, onerror=raise_walk_error, followlinks=False):
+        directories[:] = sorted(name for name in directories if name not in IGNORED_PARTS)
+        current_path = Path(current)
+        for name in sorted(files):
+            path = current_path / name
+            if path.suffix.lower() not in TEXT_SUFFIXES and path.stat().st_size > 5 * 1024 * 1024:
+                continue
+            yield path
 
 
 def _secret_hits(data: bytes) -> list[str]:

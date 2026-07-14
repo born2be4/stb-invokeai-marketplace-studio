@@ -3,6 +3,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 
@@ -50,6 +51,27 @@ class SkillPackageTests(unittest.TestCase):
         packager = load_packager()
 
         packager.assert_public_tree_safe(SKILL_DIR)
+
+    def test_secret_scan_prunes_inaccessible_ignored_directories(self) -> None:
+        packager = load_packager()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            blocked = root / ".venv" / "lib64"
+            blocked.mkdir(parents=True)
+            (root / "public.md").write_text("public settings only", encoding="utf-8")
+            blocked.chmod(0)
+            try:
+                packager.assert_public_tree_safe(root)
+            finally:
+                blocked.chmod(0o700)
+
+    def test_secret_scan_does_not_use_pathlib_recursive_walk(self) -> None:
+        packager = load_packager()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "public.md").write_text("public settings only", encoding="utf-8")
+            with patch("pathlib.Path.rglob", side_effect=OSError("inaccessible junction")):
+                packager.assert_public_tree_safe(root)
 
     def test_packager_creates_public_installable_skill_without_private_credentials(self) -> None:
         packager = load_packager()
