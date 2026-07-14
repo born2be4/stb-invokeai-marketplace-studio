@@ -16,13 +16,9 @@ mkdir -p "$invokeai_root"
 "$uv_bin" pip install "invokeai==$invokeai_version" \
   --python "$invokeai_root/.venv/bin/python" \
   --torch-backend "${TORCH_BACKEND:-cpu}"
-"$uv_bin" pip install \
-  "rembg==2.0.67" \
-  "numpy==1.26.4" \
-  "tifffile==2024.9.20" \
-  --python "$invokeai_root/.venv/bin/python"
+bash "$repo_root/scripts/install-local.sh"
 
-PYTHONPATH="$repo_root/src" "$invokeai_root/.venv/bin/python" \
+PYTHONPATH="$repo_root/src" "$repo_root/.venv/bin/python" \
   "$repo_root/scripts/setup_invokeai.py" patch
 
 config_path="$invokeai_root/invokeai.yaml"

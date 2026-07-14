@@ -10,7 +10,7 @@ args = [
   "-u", "codex",
   "--cd", "/path/to/stb-invokeai-marketplace-studio",
   "--",
-  "/home/codex/workspace/invokeai/.venv/bin/python",
+  ".venv/bin/python",
   "mcp/stb_invokeai_mcp.py"
 ]
 startup_timeout_sec = 15

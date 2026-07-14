@@ -3,6 +3,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 
@@ -51,6 +52,27 @@ class SkillPackageTests(unittest.TestCase):
 
         packager.assert_public_tree_safe(SKILL_DIR)
 
+    def test_secret_scan_prunes_inaccessible_ignored_directories(self) -> None:
+        packager = load_packager()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            blocked = root / ".venv" / "lib64"
+            blocked.mkdir(parents=True)
+            (root / "public.md").write_text("public settings only", encoding="utf-8")
+            blocked.chmod(0)
+            try:
+                packager.assert_public_tree_safe(root)
+            finally:
+                blocked.chmod(0o700)
+
+    def test_secret_scan_does_not_use_pathlib_recursive_walk(self) -> None:
+        packager = load_packager()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "public.md").write_text("public settings only", encoding="utf-8")
+            with patch("pathlib.Path.rglob", side_effect=OSError("inaccessible junction")):
+                packager.assert_public_tree_safe(root)
+
     def test_packager_creates_public_installable_skill_without_private_credentials(self) -> None:
         packager = load_packager()
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -78,6 +100,21 @@ class SkillPackageTests(unittest.TestCase):
 
         self.assertEqual(project["project"]["version"], "0.2.0")
         self.assertIn('"version": "0.2.0"', mcp_source)
+
+    def test_subject_extraction_uses_patched_rembg(self) -> None:
+        project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+
+        self.assertEqual(project["project"]["optional-dependencies"]["subject"], ["rembg[cpu]==2.0.75"])
+
+    def test_subject_extraction_is_isolated_from_invokeai_environment(self) -> None:
+        invokeai_installer = (REPO_ROOT / "scripts" / "install-invokeai.sh").read_text(encoding="utf-8")
+        mcp_config = (REPO_ROOT / "mcp" / "mcp-config.toml.example").read_text(encoding="utf-8")
+        workflow = (SKILL_DIR / "references" / "workflow.md").read_text(encoding="utf-8")
+
+        self.assertNotIn('"rembg==', invokeai_installer)
+        self.assertIn("scripts/install-local.sh", invokeai_installer)
+        self.assertNotIn("invokeai/.venv/bin/python", mcp_config)
+        self.assertNotIn("invokeai/.venv/bin/python", workflow)
 
 
 if __name__ == "__main__":
