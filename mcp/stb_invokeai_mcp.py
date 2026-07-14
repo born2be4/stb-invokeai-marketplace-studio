@@ -19,7 +19,7 @@ from stb_studio.pipeline import build_job, validate_job_manifest  # noqa: E402
 from stb_studio.provider import ImageProvider, OfflineBackgroundProvider  # noqa: E402
 
 
-SERVER_INFO = {"name": "stb-invokeai-marketplace-studio", "version": "0.1.0"}
+SERVER_INFO = {"name": "stb-invokeai-marketplace-studio", "version": "0.2.0"}
 DEFAULT_INVOKEAI_ROOT = "/home/codex/workspace/invokeai"
 
 TOOLS: list[dict[str, Any]] = [

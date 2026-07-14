@@ -1,44 +1,35 @@
 ---
 name: stb-invokeai-marketplace-studio
-description: Use when agents need to turn one reference product image into layered marketplace cards, build or validate InvokeAI .invk Canvas projects, run WB Cover Factory A-E, or operate the STB MCP server.
+description: Use when installing or operating the STB InvokeAI marketplace studio, turning one product reference into editable Wildberries cards, configuring the Provod image API, validating layered .invk projects, or using the STB MCP server.
 ---
 
 # STB InvokeAI Marketplace Studio
 
-## Contract
+## Output Contract
 
-One reference produces baseline A and four creative variants B-E. Every generated variant is an InvokeAI 6.13 `.invk` project with five layers: Background, Product, Headline, Supporting Text, and Accent.
+Produce baseline A and creative variants B-E from one reference. Every generated variant must be an InvokeAI `.invk` project with five independently editable layers: Background, Product, Headline, Supporting Text, and Accent.
 
-The Product layer must use the extracted source pixels. Generate backgrounds only; never ask the image API to redraw the SKU. Keep typography and accents deterministic so designers can edit them independently.
+Use extracted source pixels for Product. Generate backgrounds only; never let an image model redraw the SKU. Preserve the original proportions, packaging, labels, colors, and visible details.
 
-The production template is Wildberries portrait `3:4` at `1200x1600`. The visible alpha bounds of the complete product must occupy at least `50%` of canvas height. Measure the rendered Product layer; a configured scale value is not proof of compliance. Keep the SKU fully visible and never crop it to pass this check.
+Use the Wildberries production canvas `1200x1600` (`3:4`). Measure the rendered Product alpha bounds: the complete product must occupy at least `50%` of canvas height and remain fully visible. Never crop or distort it to pass validation.
 
-## Agent Rules
+## Required Procedure
 
-1. Treat authenticated `/v1/models` as the model source of truth. Default to `openai/gpt-image-2` only when that exact ID is available.
-2. Never print API keys, `api_keys.yaml`, bearer headers, or secret values. Report only whether configuration exists.
-3. Use `--offline` for CI and structural tests. A paid provider run requires an explicit user request.
-4. Reuse completed B-E variants unless regeneration is explicitly requested.
-5. Validate every `.invk` before presenting it. Expected size is 1200x1600 (`3:4`), expected layer count is five, and Product height must be at least 50%.
-6. Preserve baseline A unchanged and retain prompt, source hash, preview, and project lineage.
-7. Require designer review before Wildberries publication. Check SKU fidelity, readable claims, forbidden claims, safe areas, and the stated test hypothesis.
+1. Read [references/workflow.md](references/workflow.md) before installing, building, regenerating, or publishing cards.
+2. Read [references/api.md](references/api.md) before configuring Provod, selecting a model, or making a paid request.
+3. Read [references/mcp.md](references/mcp.md) before registering or operating the MCP server.
+4. Run structural work with `--offline`. Make a paid generation only when the user explicitly requests it.
+5. Reuse saved backgrounds when only layout, copy, scale, or layers need correction.
+6. Validate every `.invk`, visible Product ratio, source fidelity, text claims, and WB export dimensions before reporting completion.
 
-## Commands
+## Security Rules
 
-```bash
-PYTHONPATH=src python -m stb_studio build \
-  --reference /path/product.png \
-  --output /path/job \
-  --title "PRIMARY BENEFIT" \
-  --subtitle "Supporting proof" \
-  --badge "NEW" \
-  --invokeai-root /home/codex/workspace/invokeai
+- Never print API keys, bearer headers, `api_keys.yaml`, `private/api_keys.yaml`, or secret values.
+- Never commit credentials, `.env` files, private skill archives, generated outputs, or local InvokeAI state.
+- If bundled `private/api_keys.yaml` exists, install it with owner-only permissions without reading it into chat or logs. If absent, use an operator-provided secret or existing local configuration.
+- Treat authenticated `GET /v1/models` as the model source of truth. Do not invent or rename model IDs.
+- Stop after a balance, pricing, authentication, or model-access error. Report the condition without retrying paid calls in a loop.
 
-PYTHONPATH=src python -m stb_studio validate-invk /path/job/B-lifestyle/B-lifestyle.invk
-PYTHONPATH=src python -m stb_studio validate-job /path/job/job.json
-PYTHONPATH=src python -m stb_studio install-canvas \
-  /path/job/B-lifestyle/B-lifestyle.invk \
-  --backup /path/job/canvas-backup.json
-```
+## Completion Gate
 
-Use the MCP tools `stb_build_layered_cards`, `stb_validate_invk`, `stb_validate_job`, `stb_list_outputs`, and `stb_install_canvas` when the server is available.
+Do not call a job ready until tests pass, each project has five layers, the canvas is `3:4`, Product is at least `50%` high, and a designer review has checked SKU fidelity, readable claims, forbidden claims, safe areas, and the test hypothesis.

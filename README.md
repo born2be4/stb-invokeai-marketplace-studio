@@ -2,6 +2,8 @@
 
 Portable InvokeAI 6.13.6 workflow for turning one reference image into editable marketplace cards.
 
+Public repository: [born2be4/stb-invokeai-marketplace-studio](https://github.com/born2be4/stb-invokeai-marketplace-studio)
+
 The reference subject is extracted once and reused as source pixels. The image API generates backgrounds only. Each B-E variant is packaged as an official InvokeAI `.invk` Canvas project with five independent layers:
 
 1. Background
@@ -96,6 +98,22 @@ my-job/
 - MCP configuration: [mcp/mcp-config.toml.example](mcp/mcp-config.toml.example)
 
 MCP tools build jobs, validate `.invk`, list outputs, and install a project into local Canvas. They never return API keys.
+
+## Transferable Skill
+
+Download the public `.skill` archive from [GitHub Releases](https://github.com/born2be4/stb-invokeai-marketplace-studio/releases). Extract its `stb-invokeai-marketplace-studio` directory into the recipient's Codex skills directory, then restart Codex.
+
+The public archive contains agent rules, API endpoint and model settings, workflow instructions, and MCP setup. It contains no API key. A private archive may additionally contain `private/api_keys.yaml`; keep that file outside Git, transfer it only through a trusted channel, and never post it in an issue or chat.
+
+Build the public archive locally:
+
+```bash
+python scripts/package_skill.py \
+  --source codex-skill \
+  --output dist/stb-invokeai-marketplace-studio.skill
+```
+
+The packager rejects public files containing secret-like values.
 
 ## Validation
 
