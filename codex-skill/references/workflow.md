@@ -16,7 +16,7 @@ Keep the application source and public settings in Git. Keep API credentials and
 ## Build From One Reference
 
 ```bash
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python -m stb_studio build \
+PYTHONPATH=src .venv/bin/python -m stb_studio build \
   --reference /path/product.png \
   --output outputs/my-job \
   --title "PRIMARY BENEFIT" \
@@ -42,9 +42,9 @@ Use `--offline` first. Existing valid backgrounds must be reused when fixing Pro
 ## Validate And Open
 
 ```bash
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python -m stb_studio validate-job outputs/my-job/job.json
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python -m stb_studio validate-invk outputs/my-job/B-lifestyle/B-lifestyle.invk
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python -m stb_studio install-canvas \
+PYTHONPATH=src .venv/bin/python -m stb_studio validate-job outputs/my-job/job.json
+PYTHONPATH=src .venv/bin/python -m stb_studio validate-invk outputs/my-job/B-lifestyle/B-lifestyle.invk
+PYTHONPATH=src .venv/bin/python -m stb_studio install-canvas \
   outputs/my-job/B-lifestyle/B-lifestyle.invk \
   --backup outputs/my-job/canvas-backup.json
 ```
@@ -54,6 +54,6 @@ Open `http://localhost:9090/app`. Verify `1200x1600`, `3:4`, and `Raster Layers 
 ## Verification
 
 ```bash
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python -m unittest discover -s tests -v
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python -m compileall -q src mcp scripts
+PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
+PYTHONPATH=src .venv/bin/python -m compileall -q src mcp scripts
 ```

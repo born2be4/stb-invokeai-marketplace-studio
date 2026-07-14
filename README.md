@@ -42,7 +42,7 @@ In InvokeAI open Models → External Providers → OpenAI and configure:
 Then register the four approved models:
 
 ```bash
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python \
+PYTHONPATH=src .venv/bin/python \
   scripts/setup_invokeai.py sync-models
 ```
 
@@ -51,7 +51,7 @@ The tracked catalog is [config/models.yaml](config/models.yaml). Do not add gues
 ## Build Layered Cards
 
 ```bash
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python -m stb_studio build \
+PYTHONPATH=src .venv/bin/python -m stb_studio build \
   --reference /path/to/reference.png \
   --output outputs/my-job \
   --title "PRIMARY BENEFIT" \
@@ -67,7 +67,7 @@ Use `--offline` to test composition without paid API calls. Existing complete va
 The automated command backs up the current Canvas, uploads the five layers, and installs the selected project:
 
 ```bash
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python -m stb_studio install-canvas \
+PYTHONPATH=src .venv/bin/python -m stb_studio install-canvas \
   outputs/my-job/B-lifestyle/B-lifestyle.invk \
   --backup outputs/my-job/canvas-backup.json
 ```
@@ -118,8 +118,8 @@ The packager rejects public files containing secret-like values.
 ## Validation
 
 ```bash
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python -m unittest discover -s tests -v
-PYTHONPATH=src /home/codex/workspace/invokeai/.venv/bin/python -m compileall -q src mcp scripts
+PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
+PYTHONPATH=src .venv/bin/python -m compileall -q src mcp scripts
 ```
 
 Generated cards are drafts. A designer must verify SKU fidelity, claims, typography, safe areas, and the test hypothesis before marketplace publication.

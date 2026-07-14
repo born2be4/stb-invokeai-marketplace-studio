@@ -101,6 +101,21 @@ class SkillPackageTests(unittest.TestCase):
         self.assertEqual(project["project"]["version"], "0.2.0")
         self.assertIn('"version": "0.2.0"', mcp_source)
 
+    def test_subject_extraction_uses_patched_rembg(self) -> None:
+        project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+
+        self.assertEqual(project["project"]["optional-dependencies"]["subject"], ["rembg[cpu]==2.0.75"])
+
+    def test_subject_extraction_is_isolated_from_invokeai_environment(self) -> None:
+        invokeai_installer = (REPO_ROOT / "scripts" / "install-invokeai.sh").read_text(encoding="utf-8")
+        mcp_config = (REPO_ROOT / "mcp" / "mcp-config.toml.example").read_text(encoding="utf-8")
+        workflow = (SKILL_DIR / "references" / "workflow.md").read_text(encoding="utf-8")
+
+        self.assertNotIn('"rembg==', invokeai_installer)
+        self.assertIn("scripts/install-local.sh", invokeai_installer)
+        self.assertNotIn("invokeai/.venv/bin/python", mcp_config)
+        self.assertNotIn("invokeai/.venv/bin/python", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
