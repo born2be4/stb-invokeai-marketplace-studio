@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stb-invokeai-marketplace-studio"
+version = "0.2.0"
+description = "Build layered InvokeAI marketplace card projects from one reference image"
+requires-python = ">=3.11"
+dependencies = [
+  "Pillow>=10.0",
+  "PyYAML>=6.0",
+  "requests>=2.31",
+]
+
+[project.optional-dependencies]
+subject = [
+  "rembg[cpu]==2.0.67",
+  "numpy==1.26.4",
+  "tifffile==2024.9.20",
+]
+
+[project.scripts]
+stb-studio = "stb_studio.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

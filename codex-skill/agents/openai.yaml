@@ -1,0 +1,4 @@
+interface:
+  display_name: "STB InvokeAI Marketplace Studio"
+  short_description: "Layered Wildberries cards in InvokeAI"
+  default_prompt: "Use $stb-invokeai-marketplace-studio to turn one product reference into validated layered Wildberries cards."

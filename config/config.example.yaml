@@ -1,0 +1,10 @@
+provider:
+  base_url: https://api.provod.ai
+  api_key: ""
+  model: openai/gpt-image-2
+  timeout_seconds: 300
+
+studio:
+  width: 1200
+  height: 1600
+  font_path: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf

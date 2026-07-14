@@ -1,0 +1,12 @@
+[mcp_servers.stb_invokeai_marketplace]
+command = "wsl.exe"
+args = [
+  "-d", "Ubuntu-24.04",
+  "-u", "codex",
+  "--cd", "/mnt/c/Users/Admin/Documents/CLOUDCODE/stb-invokeai-marketplace-studio",
+  "--",
+  "/home/codex/workspace/invokeai/.venv/bin/python",
+  "mcp/stb_invokeai_mcp.py"
+]
+startup_timeout_sec = 15
+tool_timeout_sec = 900
